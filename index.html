@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مواقعي</title>
+<meta name="description" content="لوحة مواقع: كل موقع في مربع باسمه ولينكه.">
+<meta name="theme-color" content="#f4efec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مواقعي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sand:#f4efec;
+  --page:#ffffff;
+  --ink:#251f21;
+  --ink2:#585254;
+  --hair:#eae9ea;
+  --teal:#73a89a;
+  --teal-ink:#3f6f63;
+  --red:#ed313e;
+  --r:22px;
+  --font:"IBM Plex Sans Arabic",-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--sand);color:var(--ink);font-family:var(--font);
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  max-width:1040px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom));
+}
+button{font-family:inherit}
+
+/* header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:6px 2px 20px}
+.top h1{margin:0;font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.top .sub{margin-top:5px;font-size:13px;color:var(--ink2)}
+.add-btn{
+  flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;
+  background:var(--teal);color:#fff;font-size:27px;line-height:1;font-weight:400;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 6px 18px rgba(63,111,99,.26);transition:transform .14s ease;
+}
+.add-btn:active{transform:scale(.94)}
+
+.banner{display:none;background:#efe7e1;border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink2);margin-bottom:16px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}}
+
+.tile{position:relative;min-width:0}
+.tile-body{display:block;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.sq{
+  position:relative;aspect-ratio:1/1;border-radius:var(--r);background:var(--page);
+  border:1px solid var(--hair);display:grid;place-items:center;overflow:hidden;
+  box-shadow:0 1px 2px rgba(37,31,33,.05);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.tile-body:active .sq{transform:scale(.975)}
+.sq .mark{font-size:44px;font-weight:600;line-height:1;color:var(--c);letter-spacing:-.02em}
+.tile-name{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:10px;font-size:14.5px;font-weight:600;line-height:1.35;word-break:break-word;
+}
+.tile-link{
+  display:block;margin-top:2px;font-size:12.5px;color:var(--teal-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tile-link span{direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.tile-menu{
+  position:absolute;top:7px;inset-inline-end:7px;width:34px;height:34px;border-radius:50%;
+  border:0;background:rgba(255,255,255,.62);color:#8b8588;font-size:15px;
+  display:grid;place-items:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.tile-menu:active{background:#fff}
+
+/* add tile */
+.add-bar{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;padding:16px;border:1.5px dashed #d8d1cb;border-radius:18px;
+  background:transparent;color:var(--ink2);font-size:14.5px;font-weight:600;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.add-bar:active{background:rgba(255,255,255,.5)}
+.add-bar .plus{font-size:21px;color:var(--teal);line-height:1;font-weight:400}
+
+.empty-wrap{grid-column:1/-1;text-align:center;padding:24px 10px 8px}
+.empty-sq{width:120px;height:120px;margin:0 auto 20px;border:1.5px dashed #d8d1cb;border-radius:var(--r);display:grid;place-items:center;font-size:34px;color:var(--teal);line-height:1}
+.empty-wrap p{margin:0 auto 20px;max-width:320px;color:var(--ink2);font-size:14.5px;line-height:1.8}
+.empty-wrap .btn{max-width:280px;margin:0 auto}
+
+.foot{margin-top:36px;text-align:center}
+.foot button{
+  background:none;border:0;color:var(--ink2);font-size:13px;padding:10px 12px;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+
+/* sheet */
+.backdrop{position:fixed;inset:0;background:rgba(37,31,33,.34);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:40}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;inset-inline:0;bottom:0;z-index:50;background:var(--page);
+  border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  max-width:560px;margin:0 auto;box-shadow:0 -10px 34px rgba(37,31,33,.16);
+  transform:translateY(104%);transition:transform .26s cubic-bezier(.2,.8,.25,1);
+  max-height:92vh;overflow:auto;
+}
+.sheet.on{transform:none}
+.sheet h2{margin:2px 0 16px;font-size:19px;font-weight:600}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.field input,.field textarea{
+  width:100%;border:1px solid var(--hair);border-radius:12px;padding:12px 13px;
+  font-family:inherit;font-size:15.5px;background:#fbfaf9;color:var(--ink);
+}
+.field textarea{min-height:120px;font-size:12.5px;line-height:1.6;direction:ltr;text-align:left;resize:vertical}
+.field input:focus,.field textarea:focus{outline:2px solid rgba(115,168,154,.55);outline-offset:1px;background:#fff}
+.err{display:none;color:var(--red);font-size:12.5px;margin-top:6px}
+.err.on{display:block}
+.hint{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;padding-top:2px}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+.sw button.auto{width:auto;border-radius:999px;padding:0 11px;font-size:11.5px;font-weight:500;line-height:28px}
+.sw button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px #fff}
+.actions{display:flex;gap:10px;margin-top:20px;align-items:center}
+.btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:15.5px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:active{background:#65998b}
+.btn.ghost{background:#f1ece9;color:var(--ink);flex:0 0 auto;padding-inline:18px}
+.btn.danger{background:transparent;color:var(--red);flex:0 0 auto;padding-inline:14px}
+.status{font-size:13px;color:var(--teal-ink);margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>مواقعي</h1>
+    <div class="sub" id="count">لسه فاضية</div>
+  </div>
+  <button class="add-btn" id="addTop" aria-label="خانة جديدة">+</button>
+</div>
+
+<div class="banner" id="banner">المتصفح ده مش بيحفظ البيانات. خدي نسخة احتياطية من تحت قبل ما تقفلي الصفحة.</div>
+
+<main class="grid" id="grid"></main>
+
+<div class="foot"><button id="backupBtn">نسخة احتياطية</button></div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<!-- add / edit -->
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <h2 id="sheetTitle">خانة جديدة</h2>
+  <div class="field">
+    <label for="fName">الاسم</label>
+    <input id="fName" type="text" maxlength="40" placeholder="مثال: موقع الكريسماس" autocomplete="off">
+    <div class="err" id="eName">اكتبي اسم للخانة.</div>
+  </div>
+  <div class="field">
+    <label for="fLink">لينك الموقع</label>
+    <input id="fLink" type="text" inputmode="url" placeholder="example.vercel.app" autocomplete="off" dir="ltr">
+    <div class="err" id="eLink">اللينك مش صح. اكتبيه زي example.com أو https://example.com</div>
+  </div>
+  <div class="field">
+    <label>لون الخانة</label>
+    <div class="sw" id="swatches"></div>
+  </div>
+  <div class="field">
+    <label for="fEmoji">رمز (اختياري)</label>
+    <input id="fEmoji" type="text" maxlength="4" placeholder="حرف أو إيموجي" autocomplete="off">
+    <div class="hint">لو سيبتيه فاضي، هنحط أول حرف من الاسم.</div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="saveBtn">حفظ</button>
+    <button class="btn ghost" id="cancelBtn">إلغاء</button>
+    <button class="btn danger" id="deleteBtn" hidden>حذف</button>
+  </div>
+</section>
+
+<!-- backup -->
+<section class="sheet" id="backupSheet" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+  <h2 id="backupTitle">نسخة احتياطية</h2>
+  <div class="field">
+    <label for="backupText">انسخي النص ده واحفظيه في مكان آمن. ولما تيجي تستعيديه، الصقيه هنا واضغطي استيراد.</label>
+    <textarea id="backupText" spellcheck="false"></textarea>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="copyBtn">نسخ</button>
+    <button class="btn ghost" id="importBtn">استيراد</button>
+    <button class="btn ghost" id="backupClose">إغلاق</button>
+  </div>
+  <div class="status" id="backupStatus"></div>
+</section>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = 'linkboard.v1';
+  var PALETTE = ['#3f7f6f','#b07b2a','#c0603f','#6a5bb5','#3f6f9e','#a84f74'];
+  var SEED = [];
+
+  var tiles = [];
+  var storageOK = true;
+  var editingId = null;
+  var pickedColor = null;
+  var confirmDelete = false;
+
+  var grid = document.getElementById('grid');
+  var countEl = document.getElementById('count');
+  var banner = document.getElementById('banner');
+  var sheet = document.getElementById('sheet');
+  var backdrop = document.getElementById('backdrop');
+  var fName = document.getElementById('fName');
+  var fLink = document.getElementById('fLink');
+  var fEmoji = document.getElementById('fEmoji');
+  var eName = document.getElementById('eName');
+  var eLink = document.getElementById('eLink');
+  var sheetTitle = document.getElementById('sheetTitle');
+  var saveBtn = document.getElementById('saveBtn');
+  var deleteBtn = document.getElementById('deleteBtn');
+  var swatches = document.getElementById('swatches');
+  var backupSheet = document.getElementById('backupSheet');
+  var backupText = document.getElementById('backupText');
+  var backupStatus = document.getElementById('backupStatus');
+
+  function uid(){
+    return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  }
+
+  function normUrl(v){
+    v = String(v || '').trim();
+    if (!v) return '';
+    if (!/^[a-z][a-z0-9+.\-]*:\/\//i.test(v)) v = 'https://' + v;
+    var u;
+    try { u = new URL(v); } catch (e) { return ''; }
+    if (!u.hostname || u.hostname.indexOf('.') === -1) return '';
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.href;
+  }
+
+  function hostOf(href){
+    try { return new URL(href).hostname.replace(/^www\./,''); } catch (e) { return href; }
+  }
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.tiles)) tiles = parsed.tiles;
+      }
+    } catch (e) { storageOK = false; }
+    if (!tiles.length && SEED.length) tiles = SEED.slice();
+    if (!storageOK) banner.style.display = 'block';
+  }
+
+  function persist(){
+    if (!storageOK) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ tiles: tiles })); }
+    catch (e) { storageOK = false; banner.style.display = 'block'; }
+  }
+
+  function colorFor(tile, index){
+    if (tile.color) return tile.color;
+    return PALETTE[index % PALETTE.length];
+  }
+
+  function tint(hex){
+    var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+    if (!m) return '#f7f4f2';
+    return 'rgba(' + parseInt(m[1],16) + ',' + parseInt(m[2],16) + ',' + parseInt(m[3],16) + ',0.11)';
+  }
+
+  function buildTile(tile, index){
+    var wrap = document.createElement('div');
+    wrap.className = 'tile';
+
+    var a = document.createElement('a');
+    a.className = 'tile-body';
+    a.href = tile.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+
+    var color = colorFor(tile, index);
+    var sq = document.createElement('span');
+    sq.className = 'sq';
+    sq.style.setProperty('--c', color);
+    sq.style.background = tint(color);
+
+    var mark = document.createElement('span');
+    mark.className = 'mark';
+    mark.textContent = tile.emoji || (tile.name || '?').trim().charAt(0);
+    sq.appendChild(mark);
+
+    var host = hostOf(tile.href);
+
+    var name = document.createElement('span');
+    name.className = 'tile-name';
+    name.textContent = tile.name;
+
+    var link = document.createElement('span');
+    link.className = 'tile-link';
+    var inner = document.createElement('span');
+    inner.textContent = host;
+    link.appendChild(inner);
+
+    a.appendChild(sq);
+    a.appendChild(name);
+    a.appendChild(link);
+    wrap.appendChild(a);
+
+    var menu = document.createElement('button');
+    menu.className = 'tile-menu';
+    menu.type = 'button';
+    menu.setAttribute('aria-label', 'تعديل ' + tile.name);
+    menu.textContent = '⋯';
+    menu.addEventListener('click', function(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
+      openSheet(tile.id);
+    });
+    wrap.appendChild(menu);
+
+    return wrap;
+  }
+
+  function buildAdd(){
+    var btn = document.createElement('button');
+    btn.className = 'add-bar';
+    btn.type = 'button';
+
+    var plus = document.createElement('span');
+    plus.className = 'plus';
+    plus.textContent = '+';
+
+    var lbl = document.createElement('span');
+    lbl.textContent = 'خانة جديدة';
+
+    btn.appendChild(plus);
+    btn.appendChild(lbl);
+    btn.addEventListener('click', function(){ openSheet(null); });
+    return btn;
+  }
+
+  function render(){
+    grid.textContent = '';
+
+    if (!tiles.length){
+      var wrap = document.createElement('div');
+      wrap.className = 'empty-wrap';
+
+      var sq = document.createElement('div');
+      sq.className = 'empty-sq';
+      sq.textContent = '+';
+
+      var p = document.createElement('p');
+      p.textContent = 'لسه مفيش خانات. كل موقع في مربع باسمه ولينكه، عشان تلاقي كل حاجة بسرعة.';
+
+      var btn = document.createElement('button');
+      btn.className = 'btn primary';
+      btn.type = 'button';
+      btn.textContent = 'أضيفي أول موقع';
+      btn.addEventListener('click', function(){ openSheet(null); });
+
+      wrap.appendChild(sq);
+      wrap.appendChild(p);
+      wrap.appendChild(btn);
+      grid.appendChild(wrap);
+      countEl.textContent = 'لسه فاضية';
+      return;
+    }
+
+    tiles.forEach(function(tile, i){ grid.appendChild(buildTile(tile, i)); });
+    grid.appendChild(buildAdd());
+
+    var n = tiles.length;
+    countEl.textContent = n === 0 ? 'لسه فاضية' : (n === 1 ? 'موقع واحد' : (n === 2 ? 'موقعين' : n + ' مواقع'));
+  }
+
+  /* ---------- sheet ---------- */
+
+  function buildSwatches(){
+    swatches.textContent = '';
+    var auto = document.createElement('button');
+    auto.type = 'button';
+    auto.setAttribute('aria-label','لون تلقائي');
+    auto.className = 'auto';
+    auto.style.background = '#f1ece9';
+    auto.style.color = 'var(--ink2)';
+    auto.textContent = 'تلقائي';
+    auto.addEventListener('click', function(){ pickedColor = null; paintSwatches(); });
+    auto.dataset.auto = '1';
+    swatches.appendChild(auto);
+
+    PALETTE.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.style.background = c;
+      b.setAttribute('aria-label', 'لون ' + c);
+      b.dataset.color = c;
+      b.addEventListener('click', function(){ pickedColor = c; paintSwatches(); });
+      swatches.appendChild(b);
+    });
+    paintSwatches();
+  }
+
+  function paintSwatches(){
+    Array.prototype.forEach.call(swatches.children, function(b){
+      var isAuto = b.dataset.auto === '1';
+      var on = isAuto ? !pickedColor : (b.dataset.color === pickedColor);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function openSheet(id){
+    editingId = id || null;
+    confirmDelete = false;
+    deleteBtn.hidden = !editingId;
+    deleteBtn.textContent = 'حذف';
+    eName.classList.remove('on');
+    eLink.classList.remove('on');
+
+    if (editingId){
+      var tile = tiles.filter(function(t){ return t.id === editingId; })[0];
+      sheetTitle.textContent = 'تعديل الخانة';
+      fName.value = tile.name;
+      fLink.value = tile.href;
+      fEmoji.value = tile.emoji || '';
+      pickedColor = tile.color || null;
+    } else {
+      sheetTitle.textContent = 'خانة جديدة';
+      fName.value = '';
+      fLink.value = '';
+      fEmoji.value = '';
+      pickedColor = null;
+    }
+    paintSwatches();
+    sheet.classList.add('on');
+    backdrop.classList.add('on');
+    setTimeout(function(){ fName.focus(); }, 240);
+  }
+
+  function closeSheet(){
+    sheet.classList.remove('on');
+    if (!backupSheet.classList.contains('on')) backdrop.classList.remove('on');
+    editingId = null;
+    confirmDelete = false;
+  }
+
+  function save(){
+    var name = fName.value.trim();
+    var href = normUrl(fLink.value);
+    var ok = true;
+    if (!name){ eName.classList.add('on'); ok = false; } else { eName.classList.remove('on'); }
+    if (!href){ eLink.classList.add('on'); ok = false; } else { eLink.classList.remove('on'); }
+    if (!ok) return;
+
+    var emoji = fEmoji.value.trim();
+    if (editingId){
+      tiles = tiles.map(function(t){
+        if (t.id !== editingId) return t;
+        return { id: t.id, name: name, href: href, emoji: emoji, color: pickedColor };
+      });
+    } else {
+      tiles.push({ id: uid(), name: name, href: href, emoji: emoji, color: pickedColor });
+    }
+    persist();
+    render();
+    closeSheet();
+  }
+
+  saveBtn.addEventListener('click', save);
+  document.getElementById('cancelBtn').addEventListener('click', closeSheet);
+  document.getElementById('addTop').addEventListener('click', function(){ openSheet(null); });
+
+  deleteBtn.addEventListener('click', function(){
+    if (!confirmDelete){
+      confirmDelete = true;
+      deleteBtn.textContent = 'تأكيد الحذف';
+      return;
+    }
+    tiles = tiles.filter(function(t){ return t.id !== editingId; });
+    persist();
+    render();
+    closeSheet();
+  });
+
+  [fName, fLink].forEach(function(input){
+    input.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter'){ ev.preventDefault(); save(); }
+    });
+  });
+
+  backdrop.addEventListener('click', function(){
+    if (backupSheet.classList.contains('on')){ closeBackup(); return; }
+    closeSheet();
+  });
+
+  document.addEventListener('keydown', function(ev){
+    if (ev.key !== 'Escape') return;
+    if (backupSheet.classList.contains('on')) closeBackup();
+    else if (sheet.classList.contains('on')) closeSheet();
+  });
+
+  /* ---------- backup ---------- */
+
+  function openBackup(){
+    backupText.value = JSON.stringify({ tiles: tiles }, null, 1);
+    backupStatus.textContent = '';
+    backupSheet.classList.add('on');
+    backdrop.classList.add('on');
+  }
+
+  function closeBackup(){
+    backupSheet.classList.remove('on');
+    if (!sheet.classList.contains('on')) backdrop.classList.remove('on');
+  }
+
+  document.getElementById('backupBtn').addEventListener('click', openBackup);
+  document.getElementById('backupClose').addEventListener('click', closeBackup);
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var text = backupText.value;
+    function done(){ backupStatus.textContent = 'اتنسخ. احفظيه عندك.'; }
+    function fallback(){
+      backupText.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { backupStatus.textContent = 'مش عارف أنسخ لوحده. حددي النص وانسخيه من الإعدادات.'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+
+  document.getElementById('importBtn').addEventListener('click', function(){
+    var raw = backupText.value.trim();
+    if (!raw){ backupStatus.textContent = 'الصقي النص الأول.'; return; }
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { backupStatus.textContent = 'النص مش مفهوم. اتأكدي إنك نسختيه كله.'; return; }
+    var list = Array.isArray(parsed) ? parsed : (parsed && parsed.tiles);
+    if (!Array.isArray(list)){ backupStatus.textContent = 'النص مش فيه خانات.'; return; }
+    var clean = [];
+    list.forEach(function(t){
+      var href = normUrl(t && t.href);
+      var name = t && String(t.name || '').trim();
+      if (name && href) clean.push({ id: t.id || uid(), name: name, href: href, emoji: t.emoji || '', color: t.color || null });
+    });
+    if (!clean.length){ backupStatus.textContent = 'مفيش خانات صالحة في النص.'; return; }
+    tiles = clean;
+    persist();
+    render();
+    backupStatus.textContent = 'تم الاستيراد: ' + clean.length + ' خانة.';
+    backupText.value = JSON.stringify({ tiles: tiles }, null, 1);
+  });
+
+  /* ---------- go ---------- */
+
+  buildSwatches();
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
