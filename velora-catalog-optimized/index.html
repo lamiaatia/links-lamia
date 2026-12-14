@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
 <style>
 :root{
   --gold:#a07c3f; --gold-deep:#7d5f2c; --gold-soft:#c3a36a; --gold-line:#d9c39a;
@@ -84,8 +85,8 @@ a{color:inherit}
 }
 .tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
-.panel:not([hidden]){animation:panel-in .38s ease both}
-@keyframes panel-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel:not([hidden]){animation:panel-in .55s cubic-bezier(.22,.61,.36,1) both}
+@keyframes panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .hook{
   font-family:"Amiri",serif;font-style:italic;font-size:1.08rem;color:var(--gold);
   margin:0 0 .45rem;line-height:1.7;
@@ -309,13 +310,119 @@ body.lightbox-open{overflow:hidden}
 .social-card .platform{font-family:"Cormorant Garamond",serif;letter-spacing:.18em;font-size:.82rem;color:var(--gold);text-transform:uppercase;direction:ltr;display:block;line-height:1.4}
 footer{text-align:center;padding:0 0 2.4rem;color:var(--gold)}
 footer .latin{font-family:"Cormorant Garamond",serif;letter-spacing:.42em;font-size:.78rem;text-transform:uppercase;direction:ltr}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* ---------- gentle motion: petals, feathers, gold sparkles ----------
+   Transform/opacity only, a handful of small inline-SVG pieces and no
+   libraries or extra files, so the page stays as light as it was. */
+.hero-stage{position:relative;overflow:hidden}
+.hero-art{
+  transform-origin:50% 42%;
+  /* the banner breathes: one slow, even scale for the whole picture,
+     so the wordmark and swans never stretch or distort */
+  animation:velora-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes velora-breathe{
+  from{transform:translateY(0) scale(1)}
+  to{transform:translateY(-5px) scale(1.012)}
+}
+.hero-sparkles{position:absolute;inset:0;pointer-events:none}
+.sparkle{
+  position:absolute;left:var(--x);top:var(--y);width:var(--s);opacity:0;
+  animation:velora-twinkle var(--d) ease-in-out var(--delay) infinite;
+}
+.sparkle svg{width:100%;height:auto;display:block}
+@media(max-width:640px){.sparkle{width:calc(var(--s) * .72)}}
+@keyframes velora-twinkle{
+  0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(0deg)}
+  50%{opacity:.95;transform:translate(-50%,-50%) scale(1) rotate(20deg)}
+}
+.motion-layer{position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none}
+.drifter{
+  position:absolute;top:0;left:var(--x);width:var(--s);opacity:0;
+  animation:velora-fall var(--fall) linear var(--delay) infinite;
+}
+.drifter .sway{display:block;animation:velora-sway var(--sway) ease-in-out var(--delay) infinite alternate}
+.drifter svg{width:100%;height:auto;display:block}
+.drifter.petal .sway svg{animation:velora-turn var(--sway) ease-in-out var(--delay) infinite alternate}
+@keyframes velora-fall{
+  0%{transform:translate3d(0,-10vh,0);opacity:0}
+  8%{opacity:var(--o)}
+  88%{opacity:var(--o)}
+  100%{transform:translate3d(var(--drift),108vh,0);opacity:0}
+}
+@keyframes velora-sway{
+  from{transform:translateX(calc(var(--sway-x) * -1)) rotate(calc(var(--rot) * -1))}
+  to{transform:translateX(var(--sway-x)) rotate(var(--rot))}
+}
+@keyframes velora-turn{from{transform:rotateY(0deg)}to{transform:rotateY(52deg)}}
+
+/* cards rise in softly as they reach the screen (class added by script,
+   so nothing is ever hidden when the script does not run) */
+html.motion .reveal{
+  opacity:0;transform:translateY(26px);
+  transition:opacity .75s ease var(--reveal-delay,0ms),transform .75s cubic-bezier(.22,.61,.36,1) var(--reveal-delay,0ms);
+}
+html.motion .reveal.in{opacity:1;transform:none}
+
+/* the booking buttons pulse with a soft gold halo */
+.btn[href*="instagram.com/velora"]{animation:velora-booking 3.6s ease-in-out infinite}
+@keyframes velora-booking{
+  0%,100%{box-shadow:0 0 0 0 rgba(178,140,78,0),0 10px 22px -16px rgba(125,95,44,.5)}
+  50%{box-shadow:0 0 0 6px rgba(178,140,78,.15),0 12px 24px -14px rgba(125,95,44,.6)}
+}
+.closing .btn[href*="instagram.com/velora"]{animation-name:velora-booking-main}
+@keyframes velora-booking-main{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(178,140,78,0),0 14px 26px -14px rgba(125,95,44,.8)}
+  50%{transform:scale(1.022);box-shadow:0 0 0 8px rgba(178,140,78,.16),0 16px 30px -14px rgba(125,95,44,.85)}
+}
+@media print{
+  .motion-layer,.hero-sparkles{display:none!important}
+  html.motion .reveal{opacity:1!important;transform:none!important}
+  .hero-art,.btn{animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+  .motion-layer,.hero-sparkles{display:none!important}
+  html.motion .reveal{opacity:1!important;transform:none!important}
+}
 </style>
-<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
 </head>
 <body>
 
-<img class="hero-art" src="assets/hero.webp" fetchpriority="high" decoding="async" width="2752" height="1536" alt="Velora Invitations — هوية فيلورا: بجعتان بيضاوان وجهًا لوجه جوّه إكليل من الورد الأبيض والبينك والهيدرانجيا الزرقا على سما زرقا وكريمي">
+<!-- the three little pieces the motion is made of: a blush rose petal,
+     a white feather and a gold sparkle, in the banner's own colours -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="velora-petal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9d8d2"/><stop offset=".48" stop-color="#f2b8b6"/><stop offset="1" stop-color="#e2959c"/>
+    </linearGradient>
+    <linearGradient id="velora-feather-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f5eddf"/><stop offset="1" stop-color="#e0d1ba"/>
+    </linearGradient>
+    <radialGradient id="velora-sparkle-grad">
+      <stop offset="0" stop-color="#fff6da"/><stop offset=".55" stop-color="#dcbd78"/><stop offset="1" stop-color="#b28c4e"/>
+    </radialGradient>
+    <symbol id="velora-petal" viewBox="0 0 44 50">
+      <path d="M22 48C12 42 4 32 4 20 4 9 12 3 19 5 20.5 2.5 24 2.5 25.5 5 33 3 40 9 40 19 40 32 32 42 22 48Z" fill="url(#velora-petal-grad)"/>
+      <path d="M22 45C13 39 7 30 7 20 7 12 11 7 17 7 13 16 14 33 22 45Z" fill="#fff0e8" opacity=".5"/>
+      <path d="M22 48C31 42 37 32 37 20 37 12 34 7 28 6 33 17 31 36 22 48Z" fill="#dd8f97" opacity=".36"/>
+      <path d="M22 46C21 34 21 20 22.5 8M21.6 34C17 31 13 27 10.5 22M21.8 28C26 25 30 21 32.5 16" fill="none" stroke="rgba(188,108,114,.42)" stroke-width="1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="velora-feather" viewBox="0 0 38 70">
+      <path d="M20 2C29 10 33 24 29 40 26 52 20 60 15 64 11 52 9 38 11 24 13 12 16 6 20 2Z" fill="url(#velora-feather-grad)" stroke="rgba(178,160,132,.55)" stroke-width=".8"/>
+      <path d="M19.5 16 28 11M19 24 29 19M18.5 33 28 28M17.5 42 26 38M16.5 51 23 48M19.5 16 13 12M19 25 11.5 21M18.5 34 11 30M17.5 43 12 40M16.5 52 13 49" fill="none" stroke="rgba(190,172,145,.5)" stroke-width=".7" stroke-linecap="round"/>
+      <path d="M20 4C19 22 17 44 13 68" fill="none" stroke="#c9b48d" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="velora-sparkle" viewBox="0 0 24 24">
+      <path d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z" fill="url(#velora-sparkle-grad)"/>
+      <circle cx="12" cy="12" r="1.7" fill="#fffaf0"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="hero-stage">
+  <img class="hero-art" src="assets/hero.webp" fetchpriority="high" decoding="async" width="2752" height="1536" alt="Velora Invitations — هوية فيلورا: بجعتان بيضاوان وجهًا لوجه جوّه إكليل من الورد الأبيض والبينك والهيدرانجيا الزرقا على سما زرقا وكريمي">
+</div>
 <header class="hero wrap">
   <p class="lead">لو إنتي العروسة الجاية… استني، ما تبعتيش أي دعوة وخلاص</p>
   <h1>دعوتك مش صورة بتتنسي</h1>
@@ -463,7 +570,7 @@ footer .latin{font-family:"Cormorant Garamond",serif;letter-spacing:.42em;font-s
       <div class="ph">
         <span class="badge">دعوة ثابتة</span>
         <button class="zoom" type="button" data-title="دعوة HEND and HOSSAM الثابتة" aria-label="كبّري دعوة HEND and HOSSAM">
-          <img loading="lazy" decoding="async" src="assets/static-hend-hossam.webp" width="893" height="1600" loading="lazy" alt="دعوة خطوبة HEND and HOSSAM على نبيتي، صورة العروسين بالأبيض والأسود جوّه إطار دانتيل كريمي بيضاوي مع فيونكة وكريز">
+          <img src="assets/static-hend-hossam.webp" width="893" height="1600" loading="lazy" alt="دعوة خطوبة HEND and HOSSAM على نبيتي، صورة العروسين بالأبيض والأسود جوّه إطار دانتيل كريمي بيضاوي مع فيونكة وكريز">
           <span class="zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg>دوسي للتكبير</span>
         </button>
       </div>
@@ -486,7 +593,7 @@ footer .latin{font-family:"Cormorant Garamond",serif;letter-spacing:.42em;font-s
       <div class="ph">
         <span class="badge">دعوة ثابتة</span>
         <button class="zoom" type="button" data-title="دعوة Forever starts here الثابتة" aria-label="كبّري دعوة Forever starts here">
-          <img loading="lazy" decoding="async" src="assets/static-forever.webp" width="893" height="1600" loading="lazy" alt="دعوة Forever starts here على نبيتي، صورتان للعروسين بالأبيض والأسود جنب كاليندر ديسمبر بإطار دانتيل وختم شمع أحمر">
+          <img src="assets/static-forever.webp" width="893" height="1600" loading="lazy" alt="دعوة Forever starts here على نبيتي، صورتان للعروسين بالأبيض والأسود جنب كاليندر ديسمبر بإطار دانتيل وختم شمع أحمر">
           <span class="zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg>دوسي للتكبير</span>
         </button>
       </div>
@@ -509,7 +616,7 @@ footer .latin{font-family:"Cormorant Garamond",serif;letter-spacing:.42em;font-s
       <div class="ph">
         <span class="badge">دعوة ثابتة</span>
         <button class="zoom" type="button" data-title="دعوة نهال ومحمد الثابتة" aria-label="كبّري دعوة نهال ومحمد">
-          <img loading="lazy" decoding="async" src="assets/static-nehal-mohamed.webp" width="893" height="1600" loading="lazy" alt="دعوة خطوبة نهال ومحمد على نبيتي، ختم أبيض محفور عليه اسماهما وورد أبيض في الأركان">
+          <img src="assets/static-nehal-mohamed.webp" width="893" height="1600" loading="lazy" alt="دعوة خطوبة نهال ومحمد على نبيتي، ختم أبيض محفور عليه اسماهما وورد أبيض في الأركان">
           <span class="zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg>دوسي للتكبير</span>
         </button>
       </div>
@@ -532,7 +639,7 @@ footer .latin{font-family:"Cormorant Garamond",serif;letter-spacing:.42em;font-s
       <div class="ph">
         <span class="badge">دعوة ثابتة</span>
         <button class="zoom" type="button" data-title="دعوة أسماء ورحيم الثابتة" aria-label="كبّري دعوة أسماء ورحيم">
-          <img loading="lazy" decoding="async" src="assets/static-asmaa-rahim.webp" width="893" height="1600" loading="lazy" alt="دعوة Save the Date لأسماء ورحيم على نبيتي، صورة العروسين بالأبيض والأسود جوّه إطار دانتيل وورد كريمي">
+          <img src="assets/static-asmaa-rahim.webp" width="893" height="1600" loading="lazy" alt="دعوة Save the Date لأسماء ورحيم على نبيتي، صورة العروسين بالأبيض والأسود جوّه إطار دانتيل وورد كريمي">
           <span class="zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg>دوسي للتكبير</span>
         </button>
       </div>
@@ -555,7 +662,7 @@ footer .latin{font-family:"Cormorant Garamond",serif;letter-spacing:.42em;font-s
       <div class="ph">
         <span class="badge">دعوة مرسومة</span>
         <button class="zoom" type="button" data-title="دعوة Mohamed &amp; Nada المرسومة" aria-label="كبّري دعوة Mohamed and Nada المرسومة">
-          <img loading="lazy" decoding="async" src="assets/drawn-mohamed-nada.webp" width="1194" height="1600" loading="lazy" alt="دعوة مرسومة لمحمد وندى مع قطتهما البيضاء وقت غروب لافندر، وعليها تاريخ ومكان الفرح">
+          <img src="assets/drawn-mohamed-nada.webp" width="1194" height="1600" loading="lazy" alt="دعوة مرسومة لمحمد وندى مع قطتهما البيضاء وقت غروب لافندر، وعليها تاريخ ومكان الفرح">
           <span class="zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg>دوسي للتكبير</span>
         </button>
       </div>
@@ -801,6 +908,127 @@ footer .latin{font-family:"Cormorant Garamond",serif;letter-spacing:.42em;font-s
     if(event.key==='Escape') closeLightbox();
     if(event.key==='Tab'){ event.preventDefault(); closeButton.focus(); }
   });
+})();
+</script>
+<script>
+/* Gentle Velora motion: blush petals and white feathers drifting down,
+   gold sparkles around the banner, and cards rising in on scroll.
+   A few small SVG pieces moved by CSS transforms — nothing to download,
+   and none of it runs when the visitor asks for reduced motion. */
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('motion');
+
+  /* cards appear softly, rising as they reach the screen */
+  var cards=document.querySelectorAll('.card, .row');
+  cards.forEach(function(card, index){
+    card.classList.add('reveal');
+    card.style.setProperty('--reveal-delay', ((index % 3) * 80) + 'ms');
+  });
+  if('IntersectionObserver' in window){
+    var watcher=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          watcher.unobserve(entry.target);
+        }
+      });
+    }, {threshold:.1, rootMargin:'0px 0px -4% 0px'});
+    cards.forEach(function(card){ watcher.observe(card); });
+  }else{
+    cards.forEach(function(card){ card.classList.add('in'); });
+  }
+
+  if(navigator.connection && navigator.connection.saveData) return;
+
+  var NS='http://www.w3.org/2000/svg';
+  function piece(id, viewBox){
+    var svg=document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('aria-hidden', 'true');
+    var use=document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#' + id);
+    svg.appendChild(use);
+    return svg;
+  }
+  function setProps(el, props){
+    Object.keys(props).forEach(function(key){ el.style.setProperty(key, props[key]); });
+  }
+
+  /* gold sparkles twinkling around the wreath and across the sky */
+  var stage=document.querySelector('.hero-stage');
+  if(stage){
+    var sparkles=document.createElement('div');
+    sparkles.className='hero-sparkles';
+    sparkles.setAttribute('aria-hidden', 'true');
+    [[8,22,13],[15,68,10],[22,38,16],[27,12,11],[31,84,13],[38,7,10],
+     [50,5,14],[63,8,10],[71,16,15],[76,72,11],[82,36,16],[89,62,10],
+     [94,24,13],[44,93,10],[60,92,12],[18,90,9],[86,88,9]
+    ].forEach(function(spot, index){
+      var sparkle=document.createElement('span');
+      sparkle.className='sparkle';
+      setProps(sparkle, {
+        '--x': spot[0] + '%', '--y': spot[1] + '%', '--s': spot[2] + 'px',
+        '--d': (3 + ((index * 7) % 20) / 10) + 's',
+        '--delay': (-((index * 1.3) % 4)) + 's'
+      });
+      sparkle.appendChild(piece('velora-sparkle', '0 0 24 24'));
+      sparkles.appendChild(sparkle);
+    });
+    stage.appendChild(sparkles);
+  }
+
+  /* petals and feathers: fewer on a phone, sparse everywhere,
+     so the prices and booking buttons always stay the focus */
+  var layer=document.createElement('div');
+  layer.className='motion-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  var phone=window.innerWidth < 640;
+
+  function drifter(kind, viewBox, props){
+    var el=document.createElement('span');
+    el.className='drifter ' + kind;
+    setProps(el, props);
+    var sway=document.createElement('span');
+    sway.className='sway';
+    sway.appendChild(piece('velora-' + kind, viewBox));
+    el.appendChild(sway);
+    layer.appendChild(el);
+  }
+
+  [5,13,21,30,38,47,55,64,72,80,87,94,17,68].slice(0, phone ? 8 : 14)
+  .forEach(function(x, index){
+    var fall=14 + ((index * 5) % 9);
+    drifter('petal', '0 0 44 50', {
+      '--x': x + '%',
+      '--s': (15 + ((index * 7) % 12)) + 'px',
+      '--fall': fall + 's',
+      '--delay': (-((index * 3.7) % fall)) + 's',
+      '--o': (.6 + ((index * 13) % 30) / 100).toFixed(2),
+      '--drift': (-30 + ((index * 29) % 90)) + 'px',
+      '--sway': (2.6 + ((index * 7) % 18) / 10) + 's',
+      '--sway-x': (14 + ((index * 11) % 18)) + 'px',
+      '--rot': (30 + ((index * 17) % 42)) + 'deg'
+    });
+  });
+
+  [10,56,85,32,72].slice(0, phone ? 3 : 5)
+  .forEach(function(x, index){
+    var fall=21 + ((index * 4) % 9);
+    drifter('feather', '0 0 38 70', {
+      '--x': x + '%',
+      '--s': (20 + ((index * 5) % 11)) + 'px',
+      '--fall': fall + 's',
+      '--delay': (-(((index * 6.3) + 4) % fall)) + 's',
+      '--o': '.8',
+      '--drift': (-70 + ((index * 53) % 150)) + 'px',
+      '--sway': (4.2 + ((index * 7) % 16) / 10) + 's',
+      '--sway-x': (26 + ((index * 9) % 16)) + 'px',
+      '--rot': (34 + ((index * 13) % 26)) + 'deg'
+    });
+  });
+
+  document.body.appendChild(layer);
 })();
 </script>
 </body>
