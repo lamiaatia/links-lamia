@@ -7,10 +7,10 @@
 <link rel="icon" href="data:,">
 <title>فيلورا للدعوات — Velora Invitations</title>
 <meta name="description" content="كتالوج فيلورا: ويبسايتس زواج، ويبسايتس هدايا الكريسماس ورأس السنة، ودعوات ثابتة ومتحركة. افتحي النموذج وعيشي التجربة.">
+<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
 <style>
 :root{
   --gold:#a07c3f; --gold-deep:#7d5f2c; --gold-soft:#c3a36a; --gold-line:#d9c39a;
@@ -192,6 +192,33 @@ section{padding:2.5rem 0 .4rem;scroll-margin-top:1rem}
   background:rgba(255,248,234,.06);font-size:1rem;color:#f0ddc2;line-height:1.9;
 }
 .offer b{color:#ecd3a3}
+
+/* new year offer countdown */
+.countdown{
+  max-width:46rem;margin:0 auto 1.9rem;text-align:center;color:var(--ink);
+  background:linear-gradient(180deg,#fffcf6,var(--ivory));
+  border:1px solid var(--gold-soft);border-radius:28px;
+  padding:1.35rem 1.3rem 1.5rem;
+  box-shadow:inset 0 0 0 5px #fffcf6,inset 0 0 0 6px var(--gold-line),0 26px 50px -24px rgba(0,0,0,.65);
+}
+.countdown .cd-swan{width:44px;height:auto;margin:0 auto .2rem;display:block}
+.countdown .cd-title{font-family:"Amiri",serif;font-weight:700;font-size:clamp(1.35rem,5vw,1.7rem);color:var(--gold-deep);margin:0;line-height:1.6}
+.countdown .cd-title b{color:var(--burgundy-2)}
+.countdown .cd-sub{color:var(--muted);font-size:.97rem;margin:.1rem 0 0}
+.cd-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;max-width:30rem;margin:1.05rem auto 0}
+.cd-unit{
+  background:linear-gradient(180deg,var(--burgundy-2),var(--burgundy));
+  border:1px solid rgba(211,181,126,.75);border-radius:18px;
+  padding:.75rem .2rem .6rem;color:#f0ddc2;
+  box-shadow:0 12px 22px -14px rgba(71,12,24,.8);
+}
+.cd-unit .cd-num{
+  display:block;direction:ltr;font-weight:800;line-height:1.15;color:#ecd3a3;
+  font-size:clamp(1.65rem,7vw,2.3rem);font-variant-numeric:tabular-nums;
+}
+.cd-unit .cd-label{display:block;font-size:.88rem;font-weight:700;line-height:1.5}
+/* the little white swan beside every booking button */
+.btn .swan{width:30px;height:24px;flex:0 0 auto}
 
 /* ---------- animated invitation videos ---------- */
 .videos{display:grid;gap:1.3rem;max-width:780px;margin:0 auto}
@@ -413,6 +440,15 @@ html.motion .reveal.in{opacity:1;transform:none}
       <path d="M19.5 16 28 11M19 24 29 19M18.5 33 28 28M17.5 42 26 38M16.5 51 23 48M19.5 16 13 12M19 25 11.5 21M18.5 34 11 30M17.5 43 12 40M16.5 52 13 49" fill="none" stroke="rgba(190,172,145,.5)" stroke-width=".7" stroke-linecap="round"/>
       <path d="M20 4C19 22 17 44 13 68" fill="none" stroke="#c9b48d" stroke-width="1.4" stroke-linecap="round"/>
     </symbol>
+    <symbol id="velora-swan" viewBox="0 0 64 52">
+      <path d="M24 38C14.5 33.5 12 22.5 17.5 15 20 11.8 21 9.5 20 7" fill="none" stroke="#a07c3f" stroke-width="7.6" stroke-linecap="round"/>
+      <path d="M24 38C14.5 33.5 12 22.5 17.5 15 20 11.8 21 9.5 20 7" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round"/>
+      <path d="M12 45C10 35 19 29 32 29c10 0 17 2 24-3-.8 8-3.5 14.5-9 18.5C37 51 16 51 12 45Z" fill="#ffffff" stroke="#a07c3f" stroke-width="1.6" stroke-linejoin="round"/>
+      <ellipse cx="17" cy="7" rx="6" ry="4" fill="#ffffff" stroke="#a07c3f" stroke-width="1.5"/>
+      <path d="M12 5.5 5 9l7.5 2Z" fill="#c9973f"/>
+      <path d="M24 41c2-7 9-10 16.5-9 3.8.5 6.6 1.9 8.5 3.8C43.5 41.6 32.8 44 24 41Z" fill="#f6e8d8" stroke="#c3a36a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="15.5" cy="6.5" r="1.1" fill="#5a4a33"/>
+    </symbol>
     <symbol id="velora-sparkle" viewBox="0 0 24 24">
       <path d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z" fill="url(#velora-sparkle-grad)"/>
       <circle cx="12" cy="12" r="1.7" fill="#fffaf0"/>
@@ -475,7 +511,7 @@ html.motion .reveal.in{opacity:1;transform:none}
       </div>
       <div class="actions">
         <a class="btn solid" href="https://velora-ahmed-shahd.vercel.app" target="_blank" rel="noopener">افتحي النموذج الحي</a>
-        <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+        <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
       </div>
     </div>
   </article>
@@ -499,7 +535,7 @@ html.motion .reveal.in{opacity:1;transform:none}
       </div>
       <div class="actions">
         <a class="btn solid" href="https://velora-invitations-mazen-habiba.vercel.app" target="_blank" rel="noopener">افتحي النموذج الحي</a>
-        <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+        <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
       </div>
     </div>
   </article>
@@ -512,6 +548,18 @@ html.motion .reveal.in{opacity:1;transform:none}
       <div class="latin">Christmas &amp; New Year</div>
       <h2>ويبسايتس الكريسماس ورأس السنة</h2>
       <p>أول نسخ من ويبسايتات الهدايا عندنا، ولسه جاي نسخ تانية. هدية مش هيلاقيها في أي محل — لينك يفتحه يلاقي حكايتكم جوّاه. دي قوالب جاهزة، بنغيّر الصور والأسماء والكلام والتفاصيل على ذوقك.<br><b>قوالب الكريسماس متاحة للطلب لحد 30 ديسمبر 2026 بس.</b></p>
+    </div>
+
+    <div class="countdown" id="newyear-countdown">
+      <svg class="cd-swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>
+      <p class="cd-title">عرض رأس السنة: أي نسختين بـ<b>500 جنيه</b></p>
+      <p class="cd-sub" id="cd-sub">باقي على نهاية العرض — لحد 30 ديسمبر 2026</p>
+      <div class="cd-units" role="timer" aria-label="الوقت الباقي على عرض رأس السنة، النسختين بـ500 جنيه لحد 30 ديسمبر 2026">
+        <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-label">يوم</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cd-hours">--</span><span class="cd-label">ساعة</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cd-minutes">--</span><span class="cd-label">دقيقة</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cd-seconds">--</span><span class="cd-label">ثانية</span></div>
+      </div>
     </div>
 
     <div class="grid two">
@@ -528,7 +576,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           </div>
           <div class="actions">
             <a class="btn solid" href="https://velora-tree-lights.vercel.app" target="_blank" rel="noopener">افتحي النموذج الحي</a>
-            <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+            <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
           </div>
         </div>
       </article>
@@ -546,7 +594,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           </div>
           <div class="actions">
             <a class="btn solid" href="https://velora-special-dates.vercel.app" target="_blank" rel="noopener">افتحي النموذج الحي</a>
-            <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+            <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
           </div>
         </div>
       </article>
@@ -584,7 +632,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           <p class="price-note"><b>سعر الدعوة الثابتة</b><br>تصميم جاهز يتبعت للضيوف</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
         </div>
       </div>
     </article>
@@ -607,7 +655,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           <p class="price-note"><b>سعر الدعوة الثابتة</b><br>تصميم جاهز يتبعت للضيوف</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
         </div>
       </div>
     </article>
@@ -630,7 +678,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           <p class="price-note"><b>سعر الدعوة الثابتة</b><br>تصميم جاهز يتبعت للضيوف</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
         </div>
       </div>
     </article>
@@ -653,7 +701,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           <p class="price-note"><b>سعر الدعوة الثابتة</b><br>تصميم جاهز يتبعت للضيوف</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
         </div>
       </div>
     </article>
@@ -676,7 +724,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           <p class="price-note"><b>سعر الدعوة المرسومة</b><br>قالب مرسوم بأسمائكم وصوركم</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
         </div>
       </div>
     </article>
@@ -709,7 +757,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           <p class="price-note"><b>سعر الدعوة المتحركة</b><br>فيديو جاهز يتبعت للضيوف</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
         </div>
       </div>
     </article>
@@ -731,7 +779,7 @@ html.motion .reveal.in{opacity:1;transform:none}
           <p class="price-note"><b>سعر الدعوة المتحركة</b><br>فيديو جاهز يتبعت للضيوف</p>
         </div>
         <div class="actions">
-          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">احجزي دعوتك</a>
+          <a class="btn ghost" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener"><svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>احجزي دعوتك</a>
         </div>
       </div>
     </article>
@@ -793,7 +841,7 @@ html.motion .reveal.in{opacity:1;transform:none}
   <h2>لقيتي اللي شبهك؟</h2>
   <p>ابعتي لنا على انستجرام باسم القالب اللي عجبك، وهنغيّر الصور والأسماء والكلام والتفاصيل على ذوقك — وسيبي الباقي علينا.</p>
   <a class="btn solid" href="https://www.instagram.com/velora.invitations11/" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>
+    <svg class="swan" viewBox="0 0 64 52" aria-hidden="true"><use href="#velora-swan"/></svg>
     احجزي دعوتك
   </a>
   <p class="handle">@velora.invitations11</p>
@@ -1029,6 +1077,37 @@ html.motion .reveal.in{opacity:1;transform:none}
   });
 
   document.body.appendChild(layer);
+})();
+</script>
+<script>
+/* New Year offer countdown: the two-website offer (500 EGP) runs until
+   the end of 30 December 2026, Cairo time. Ticks every second. */
+(function(){
+  var deadline=new Date('2026-12-30T23:59:59+02:00').getTime();
+  var days=document.getElementById('cd-days'),
+      hours=document.getElementById('cd-hours'),
+      minutes=document.getElementById('cd-minutes'),
+      seconds=document.getElementById('cd-seconds'),
+      sub=document.getElementById('cd-sub');
+  if(!days) return;
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tick(){
+    var left=deadline-Date.now();
+    if(left<=0){
+      days.textContent='0'; hours.textContent='00';
+      minutes.textContent='00'; seconds.textContent='00';
+      if(sub) sub.textContent='انتهى عرض رأس السنة — تابعينا للنسخ والعروض الجاية';
+      return false;
+    }
+    days.textContent=Math.floor(left/86400000);
+    hours.textContent=pad(Math.floor(left/3600000)%24);
+    minutes.textContent=pad(Math.floor(left/60000)%60);
+    seconds.textContent=pad(Math.floor(left/1000)%60);
+    return true;
+  }
+  if(tick()){
+    var timer=setInterval(function(){ if(!tick()) clearInterval(timer); },1000);
+  }
 })();
 </script>
 </body>
