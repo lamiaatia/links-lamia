@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>زيّن الشجرة — فيلورا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: #4a0a10; overflow: hidden;
+    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    display: grid; place-items: center;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  /* Desktop surround: the same scene, blurred and dimmed */
+  body::before {
+    content: ""; position: fixed; inset: -40px; z-index: 0;
+    background: url(assets/scene.webp) center 30% / cover no-repeat;
+    filter: blur(34px) brightness(.5) saturate(1.05);
+  }
+  .stage {
+    position: relative; z-index: 1; container-type: inline-size;
+    width: min(100vw, calc(100dvh * .5), 540px);
+    aspect-ratio: 1 / 2; overflow: hidden; background: #64181e;
+    box-shadow: 0 30px 90px rgba(0,0,0,.55);
+    user-select: none; -webkit-user-select: none;
+  }
+  @media (min-width: 700px) { .stage { border-radius: 22px; } }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+  /* ---------- heading ---------- */
+  .head {
+    position: absolute; z-index: 7; top: 3.2%; left: 6%; right: 6%;
+    text-align: center; color: #f6ead6; pointer-events: none;
+  }
+  .brand {
+    display: flex; align-items: center; justify-content: center; gap: 3cqw;
+    font-size: 3.4cqw; letter-spacing: .35em; color: #e3c07f; font-weight: 500;
+  }
+  .brand::before, .brand::after { content: ""; height: 1px; width: 12cqw; background: linear-gradient(90deg, transparent, #c9a45c); }
+  .brand::after { background: linear-gradient(90deg, #c9a45c, transparent); }
+  .head h1 {
+    margin: 1cqw 0 0; font-family: "Aref Ruqaa", serif; font-weight: 700;
+    font-size: 11.5cqw; line-height: 1.25; color: #f8eed9;
+    text-shadow: 0 2px 18px rgba(40,0,4,.45);
+    transition: opacity .4s ease;
+  }
+  .head p {
+    margin: .5cqw auto 0; font-size: 4.3cqw; line-height: 1.75; font-weight: 300;
+    color: #eeddc2; max-width: 82cqw; transition: opacity .4s ease;
+  }
+  .dots { display: flex; gap: 2.2cqw; justify-content: center; margin-top: 2.6cqw; direction: ltr; }
+  .dots i {
+    width: 2.4cqw; height: 2.4cqw; border-radius: 50%;
+    border: 1px solid rgba(227,192,127,.75); transition: all .45s ease;
+  }
+  .dots i.on { background: #f0cd82; box-shadow: 0 0 10px 2px rgba(240,205,130,.8); border-color: #f0cd82; }
+
+  /* ---------- tree lights ---------- */
+  .aura {
+    position: absolute; z-index: 2; left: 4%; right: 4%; top: 24%; height: 68%;
+    background: radial-gradient(ellipse 52% 50% at 50% 55%, rgba(255,196,92,.27), rgba(255,170,70,.09) 55%, transparent 75%);
+    mix-blend-mode: screen; opacity: 0; transition: opacity 1.6s ease; pointer-events: none;
+  }
+  .lit .aura { opacity: 1; }
+  .bulb {
+    position: absolute; z-index: 3; border-radius: 50%; pointer-events: none;
+    transform: translate(-50%,-50%) scale(.2); opacity: 0;
+    background: radial-gradient(circle, #fff6dd 0%, var(--c) 45%, transparent 72%);
+    box-shadow: 0 0 8px 2px var(--g);
+  }
+  .lit .bulb { animation: bulbIn .7s ease forwards, twinkle 1.8s ease-in-out infinite alternate; }
+  @keyframes bulbIn { to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+  @keyframes twinkle { from { filter: brightness(.78); } to { filter: brightness(1.3); } }
+
+  /* tiny fairy-light string wrapped around the branches */
+  #fairy { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  #fairy svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .fairy-wire {
+    fill: none; stroke: rgba(198,150,84,.5); stroke-width: .17; stroke-linecap: round;
+    transition: stroke 1.2s ease;
+  }
+  .lit .fairy-wire { stroke: rgba(255,208,134,.7); }
+  .fairy-dot {
+    position: absolute; border-radius: 50%; transform: translate(-50%,-50%);
+    background: radial-gradient(circle, #fff9e8 0 24%, #ffd88f 48%, rgba(255,190,90,0) 74%);
+    opacity: .72; box-shadow: 0 0 4px 1px rgba(255,205,120,.38);
+    transition: opacity 1.2s ease, box-shadow 1.2s ease;
+  }
+  .lit .fairy-dot {
+    opacity: 1;
+    box-shadow: 0 0 9px 3px rgba(255,200,100,.78), 0 0 2px 1px rgba(255,242,205,.95);
+    animation: fairyTwinkle 1.5s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes fairyTwinkle { from { filter: brightness(.8); } to { filter: brightness(1.38); } }
+
+  /* ---------- ornaments ---------- */
+  .orn {
+    position: absolute; z-index: 5; width: 16.5cqw; padding: 0; border: 0;
+    background: none; cursor: grab; touch-action: none; min-height: 36px;
+    transform: translate(-50%,-50%) rotate(var(--r,0deg)) scale(var(--s,1));
+  }
+  .orn img {
+    width: 100%; display: block; pointer-events: none;
+    filter: drop-shadow(0 6px 7px rgba(35,2,6,.42));
+  }
+  .orn:focus-visible { outline: 2px solid #f0cd82; outline-offset: 3px; border-radius: 50%; }
+  .orn.drag { cursor: grabbing; z-index: 9; --s: 1.12; --r: 0deg; }
+  .orn.drag img { filter: drop-shadow(0 16px 14px rgba(35,2,6,.5)); }
+  .orn.anim { transition: left .65s cubic-bezier(.22,1.2,.36,1), top .65s cubic-bezier(.22,1.2,.36,1), width .65s ease, transform .65s ease; }
+  .orn.placed { width: 13.5cqw; cursor: default; --r: 0deg; z-index: 4; }
+  .orn.placed img { transform-origin: 50% 2%; animation: swing 3.4s ease-in-out infinite alternate; }
+  @keyframes swing { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+  .hint-ring {
+    position: absolute; z-index: 4; width: 19cqw; height: 19cqw; border-radius: 50%;
+    border: 1.5px dashed rgba(240,205,130,.0); transform: translate(-50%,-50%);
+    pointer-events: none; transition: border-color .3s ease;
+  }
+  .stage.dragging .hint-ring { border-color: rgba(240,205,130,.65); }
+
+  /* ---------- pills / buttons ---------- */
+  .pill {
+    font-family: inherit; font-size: 4cqw; font-weight: 500; cursor: pointer;
+    color: #5d0d14; background: linear-gradient(180deg, #f8eed9, #ecd9b4);
+    border: 1px solid rgba(201,164,92,.8); border-radius: 999px;
+    padding: 2.2cqw 6cqw; min-height: 40px;
+    box-shadow: 0 8px 22px rgba(30,0,4,.4);
+  }
+  .pill.ghost { background: rgba(70,8,14,.55); color: #f2e2c6; border-color: rgba(227,192,127,.55); backdrop-filter: blur(4px); }
+  .pill:active { transform: scale(.97); }
+  #openCard {
+    position: absolute; z-index: 8; left: 50%; bottom: 3.4%;
+    transform: translate(-50%, 0); display: none;
+  }
+  #openCard.show { display: block; animation: rise .7s cubic-bezier(.22,1.2,.36,1); }
+  @keyframes rise { from { transform: translate(-50%, 16cqw); opacity: 0; } }
+
+  /* ---------- envelope card ---------- */
+  .card {
+    position: absolute; inset: 0; z-index: 10;
+    transform: translateY(103%); display: none;
+    transition: transform 1s cubic-bezier(.3,1.05,.3,1);
+  }
+  .card.mounted { display: block; }
+  .card.show { transform: translateY(0); }
+  .paper {
+    position: absolute; left: 17.5%; width: 65%; top: 10.6%;
+    text-align: center; color: #4a2c1c; z-index: 2;
+  }
+  .paper .kicker { font-size: 3.6cqw; letter-spacing: .22em; color: #a97e35; font-weight: 600; }
+  .paper h2 {
+    margin: .5cqw 0 0; font-family: "Aref Ruqaa", serif; font-weight: 700;
+    font-size: 11cqw; line-height: 1.3; color: #67111a;
+  }
+  .rule { display: flex; align-items: center; justify-content: center; gap: 2.5cqw; margin: 1.6cqw 0 2.4cqw; }
+  .rule::before, .rule::after { content: ""; height: 1px; width: 16cqw; background: #c9a45c; }
+  .rule i { width: 1.8cqw; height: 1.8cqw; background: #c9a45c; transform: rotate(45deg); }
+  .paper .msg { margin: 0; font-size: 4.55cqw; line-height: 1.95; font-weight: 400; color: #503322; }
+  .paper .couple {
+    width: 47cqw; margin: 2.2cqw auto 0; display: block;
+    filter: drop-shadow(0 4px 6px rgba(80,50,20,.18));
+  }
+  .card-btns {
+    position: absolute; z-index: 3; left: 0; right: 0; bottom: 2.2%;
+    display: flex; gap: 3cqw; justify-content: center;
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) {
+    .orn.placed img, .lit .bulb, .lit .fairy-dot { animation: none; }
+    .lit .bulb { opacity: 1; transform: translate(-50%,-50%); }
+    .card, .orn.anim { transition-duration: .2s; }
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <img class="scene" fetchpriority="high" src="assets/scene.webp" alt="شجرة صنوبر فاضية مغروزة في التلج قدام خلفية حمرا غامقة مرسوم عليها شجر وتلج بخطوط كريمي" />
+  <div class="aura"></div>
+  <div id="lights"></div>
+  <div id="fairy" aria-hidden="true"><svg viewBox="0 0 100 200" preserveAspectRatio="none"></svg></div>
+  <div id="rings"></div>
+  <div id="orns"></div>
+  <canvas id="snow"></canvas>
+
+  <header class="head">
+    <div class="brand">فيلورا</div>
+    <h1 id="title">زيّن الشجرة</h1>
+    <p id="sub">عشان تشوف المفاجأة<br />اسحب كل زينة من التلج وحطها على الشجرة</p>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </header>
+
+  <button class="pill" id="openCard" type="button">افتح الكارت</button>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <section class="card" id="card" aria-label="كارت المفاجأة">
+    <img class="scene" src="assets/card.webp" alt="ظرف مخملي أحمر غامق بختم دهبي طالع منه ورقة كريمي" />
+    <div class="paper">
+      <div class="kicker">ليلة رأس السنة</div>
+      <h2>كريم وسارة</h2>
+      <div class="rule"><i></i></div>
+      <p class="msg">سنة جديدة تبدأ وانت جنبي..<br />كل سنة وانت أجمل حاجة حصلتلي،<br />ولسه اللي جاي أحلى بينا</p>
+      <img class="couple" src="assets/couple.webp" alt="كريم وسارة واقفين جنب بعض وبيضحكوا" />
+    </div>
+    <div class="card-btns">
+      <button class="pill" id="seeTree" type="button">شوف الشجرة منوّرة</button>
+      <button class="pill ghost" id="again" type="button">من الأول</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var title = document.getElementById('title');
+  var sub = document.getElementById('sub');
+  var dots = document.getElementById('dots').children;
+  var card = document.getElementById('card');
+  var openCard = document.getElementById('openCard');
+  var live = document.getElementById('live');
+
+  /* x/y are % of the stage. home = resting in the snow, spot = its place on the tree */
+  var ORNS = [
+    { src: 'assets/orn1.webp',    alt: 'كورة حمرا بتلمع',        home: [12, 93.6], spot: [36, 50.5], r: -7, note: 1318.5 },
+    { src: 'assets/orn2.webp',   alt: 'كورة دهبي بتبرق',        home: [31, 95],   spot: [64, 57.5], r: 5,  note: 1568 },
+    { src: 'assets/orn3.webp',   alt: 'جرس دهبي بفيونكة حمرا',  home: [50, 93.2], spot: [50, 38],   r: 0,  note: 2093 },
+    { src: 'assets/orn4.webp', alt: 'كورة مخملية حمرا غامقة',      home: [69, 95],   spot: [31, 70.5], r: 6,  note: 1760 },
+    { src: 'assets/orn5.webp',  alt: 'كورة لولي شامبين',       home: [88, 93.6], spot: [68, 77.5], r: -5, note: 1975.5 }
+  ];
+  var placed = 0, els = [];
+
+  /* ----- soft bell chime, created on first touch ----- */
+  var ctx = null;
+  function chime(freq, when, vol) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      var t = ctx.currentTime + (when || 0);
+      [1, 2.76].forEach(function (m, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq * m;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime((vol || .12) / (i + 1), t + .012);
+        g.gain.exponentialRampToValueAtTime(.0001, t + 1.4);
+        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.5);
+      });
+    } catch (e) {}
+  }
+
+  /* ----- lights woven through the branches ----- */
+  var lights = document.getElementById('lights');
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function halfWidth(y) { return 3 + Math.max(0, y - 27) * 0.62; } /* tree triangle, % */
+  var palette = [['#ffc65c','rgba(255,180,70,.75)'],['#ffd98a','rgba(255,200,100,.7)'],
+                 ['#fff1cf','rgba(255,225,170,.65)'],['#ffc65c','rgba(255,180,70,.75)'],
+                 ['#ff7a5c','rgba(255,100,70,.6)']];
+  for (var row = 0; row < 11; row++) {
+    var y = 32 + row * 5.2;
+    var n = 3 + Math.round(row * 1.15);
+    for (var i = 0; i < n; i++) {
+      var t = n === 1 ? .5 : i / (n - 1);
+      var sag = Math.sin(t * Math.PI) * 2.4;                 /* garland droop */
+      var yy = y + sag + (rnd() - .5) * 2.8;
+      var x = 50 + (t - .5) * 2 * (halfWidth(y) - 3.5) + (rnd() - .5) * 3;
+      var b = document.createElement('span');
+      b.className = 'bulb';
+      var c = palette[Math.floor(rnd() * palette.length)];
+      var s = 1.7 + rnd() * 1.1;
+      b.style.cssText = 'left:' + x + '%;top:' + yy + '%;width:' + s + 'cqw;height:' + s +
+        'cqw;--c:' + c[0] + ';--g:' + c[1] + ';animation-delay:' + (row * .13 + rnd() * .15) +
+        's,' + (rnd() * 1.8) + 's';
+      lights.appendChild(b);
+    }
+  }
+
+  /* ----- tiny fairy-light string, wrapped in a spiral around the tree -----
+     Each wrap shows only its front pass: a gently sagging swag that drifts
+     down as it crosses, curling round the sides where the wire slips behind
+     the branches. Dim and delicate at first, bright once the tree lights. */
+  var fairy = document.getElementById('fairy');
+  var fairySvg = fairy.querySelector('svg');
+  function fairyHalf(y) { return Math.max(4, 10.5 + (y - 35) * 0.56); } /* just inside the foliage */
+  for (var wrap = 0; wrap < 9; wrap++) {
+    var yTop = 29.5 + wrap * 6.4;
+    var A = fairyHalf(yTop + 2.5);
+    var sag = 0.7 + A * 0.045;
+    var count = Math.max(5, Math.round(2 * A / 2.3));
+    var pts = [];
+    for (var k = 0; k <= count; k++) {
+      var tt = k / count * 2 - 1;                       /* -1 .. 1 across the front */
+      pts.push([
+        50 + A * tt + (rnd() - .5) * .35,
+        yTop + (tt + 1) / 2 * 3 + sag * (1 - tt * tt) + (rnd() - .5) * .4
+      ]);
+    }
+    var wirePts = [[pts[0][0] - 1.1, pts[0][1] - .9]].concat(pts,
+      [[pts[pts.length - 1][0] + 1.1, pts[pts.length - 1][1] + .9]]);
+    var wire = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    wire.setAttribute('class', 'fairy-wire');
+    wire.setAttribute('d', wirePts.map(function (p, j) {
+      return (j ? 'L' : 'M') + p[0].toFixed(2) + ' ' + (p[1] * 2).toFixed(2); /* stage is 1:2 */
+    }).join(' '));
+    fairySvg.appendChild(wire);
+    pts.forEach(function (p) {
+      var d = document.createElement('span');
+      d.className = 'fairy-dot';
+      var sz = 0.95 + rnd() * 0.35;
+      d.style.cssText = 'left:' + p[0] + '%;top:' + p[1] + '%;width:' + sz +
+        'cqw;height:' + sz + 'cqw;--d:' + (rnd() * 1.5).toFixed(2) + 's';
+      fairy.appendChild(d);
+    });
+  }
+
+  /* ----- ornaments ----- */
+  var ornsBox = document.getElementById('orns'), ringsBox = document.getElementById('rings');
+  ORNS.forEach(function (o, idx) {
+    var ring = document.createElement('div');
+    ring.className = 'hint-ring';
+    ring.style.left = o.spot[0] + '%'; ring.style.top = o.spot[1] + '%';
+    ringsBox.appendChild(ring); o.ring = ring;
+
+    var el = document.createElement('button');
+    el.type = 'button'; el.className = 'orn';
+    el.setAttribute('aria-label', o.alt + ' — اسحبها على الشجرة أو دوس عليها');
+    el.innerHTML = '<img src="' + o.src + '" alt="" draggable="false" />';
+    el.style.left = o.home[0] + '%'; el.style.top = o.home[1] + '%';
+    el.style.setProperty('--r', o.r + 'deg');
+    ornsBox.appendChild(el);
+    els.push(el); o.el = el; o.done = false;
+    dragify(el, o, idx);
+  });
+
+  function setPos(el, x, y) { el.style.left = x + '%'; el.style.top = y + '%'; }
+  function touchesTree(x, y) {
+    return y > 26 && y < 88 && Math.abs(x - 50) <= halfWidth(y) + 4;
+  }
+
+  function place(o) {
+    if (o.done) return;
+    o.done = true;
+    o.el.classList.remove('drag'); o.el.classList.add('anim', 'placed');
+    o.el.setAttribute('aria-label', o.alt + ' — اتحطت على الشجرة');
+    o.ring.style.display = 'none';
+    setPos(o.el, o.spot[0], o.spot[1]);
+    stage.classList.remove('dragging');
+    chime(o.note, 0, .11);
+    placed++;
+    dots[placed - 1].classList.add('on');
+    live.textContent = 'اتحطت ' + placed + ' من 5';
+    if (placed === ORNS.length) setTimeout(celebrate, 620);
+  }
+
+  function dragify(el, o) {
+    var drag = null, moved = 0, justDragged = false;
+    el.addEventListener('pointerdown', function (e) {
+      if (o.done) return;
+      e.preventDefault();
+      var r = stage.getBoundingClientRect();
+      drag = {
+        id: e.pointerId, r: r,
+        dx: (e.clientX - r.left) / r.width * 100 - parseFloat(el.style.left),
+        dy: (e.clientY - r.top) / r.height * 100 - parseFloat(el.style.top),
+        x0: e.clientX, y0: e.clientY
+      };
+      moved = 0;
+      el.setPointerCapture(e.pointerId);
+      el.classList.remove('anim'); el.classList.add('drag');
+      stage.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      moved = Math.max(moved, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0));
+      var x = (e.clientX - drag.r.left) / drag.r.width * 100 - drag.dx;
+      var y = (e.clientY - drag.r.top) / drag.r.height * 100 - drag.dy;
+      x = Math.min(95, Math.max(5, x)); y = Math.min(97, Math.max(6, y));
+      setPos(el, x, y);
+      if (touchesTree(x, y)) { drag = null; justDragged = true; place(o); }
+    });
+    function end(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      stage.classList.remove('dragging');
+      el.classList.remove('drag');
+      if (moved < 7) { justDragged = true; place(o); return; }  /* a tap works too */
+      justDragged = true;
+      el.classList.add('anim');                                  /* missed: back to the snow */
+      setPos(el, o.home[0], o.home[1]);
+    }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('click', function () {                   /* keyboard */
+      if (justDragged) { justDragged = false; return; }
+      place(o);
+    });
+  }
+
+  /* ----- the payoff ----- */
+  var cardTimer = null, unmountTimer = null;
+  function showCard() {
+    clearTimeout(unmountTimer);
+    card.classList.add('mounted');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add('show'); }); });
+  }
+  function hideCard() {
+    card.classList.remove('show');
+    unmountTimer = setTimeout(function () { card.classList.remove('mounted'); }, 1050);
+  }
+  function celebrate() {
+    stage.classList.add('lit');
+    [1318.5, 1568, 1760, 2093, 2637].forEach(function (f, i) { chime(f, i * .13, .1); });
+    burst();
+    title.style.opacity = 0; sub.style.opacity = 0;
+    setTimeout(function () {
+      title.textContent = 'نوّرت';
+      sub.innerHTML = 'والمفاجأة جاية في الطريق..';
+      title.style.opacity = 1; sub.style.opacity = 1;
+    }, 420);
+    live.textContent = 'الشجرة نوّرت، والكارت هيظهر دلوقتي';
+    cardTimer = setTimeout(function () {
+      showCard();
+      openCard.classList.add('show');
+    }, 2400);
+  }
+  openCard.addEventListener('click', function () { showCard(); });
+  document.getElementById('seeTree').addEventListener('click', function () { hideCard(); });
+  document.getElementById('again').addEventListener('click', function () {
+    clearTimeout(cardTimer);
+    hideCard();
+    stage.classList.remove('lit');
+    openCard.classList.remove('show');
+    placed = 0;
+    ORNS.forEach(function (o, i) {
+      o.done = false; o.ring.style.display = '';
+      o.el.classList.remove('placed'); o.el.classList.add('anim');
+      o.el.style.setProperty('--r', o.r + 'deg');
+      setPos(o.el, o.home[0], o.home[1]);
+      dots[i].classList.remove('on');
+    });
+    title.textContent = 'زيّن الشجرة';
+    sub.innerHTML = 'عشان تشوف المفاجأة<br />اسحب كل زينة من التلج وحطها على الشجرة';
+  });
+
+  /* ----- falling snow ----- */
+  var cv = document.getElementById('snow'), cx = cv.getContext('2d');
+  var flakes = [], reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function sizeCanvas() {
+    cv.width = stage.clientWidth * devicePixelRatio;
+    cv.height = stage.clientHeight * devicePixelRatio;
+  }
+  sizeCanvas(); addEventListener('resize', sizeCanvas);
+  function flake(anywhere) {
+    return { x: Math.random(), y: anywhere ? Math.random() : -.02,
+             r: .6 + Math.random() * 1.7, v: .00035 + Math.random() * .0008,
+             ph: Math.random() * 6.28, a: .35 + Math.random() * .55 };
+  }
+  for (var i = 0; i < 70; i++) flakes.push(flake(true));
+  function burst() { if (!reduced) for (var i = 0; i < 90; i++) { var f = flake(false); f.y = Math.random() * .35; f.v *= 2.2; flakes.push(f); } }
+  (function tick(t) {
+    requestAnimationFrame(tick);
+    if (reduced) return;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    cx.fillStyle = '#fff';
+    flakes = flakes.filter(function (f, i) { return f.y < 1.03 || i < 70; });
+    flakes.forEach(function (f) {
+      f.y += f.v; if (f.y > 1.03) Object.assign(f, flake(false));
+      var x = (f.x + Math.sin(t / 1600 + f.ph) * .012) * cv.width;
+      cx.globalAlpha = f.a;
+      cx.beginPath(); cx.arc(x, f.y * cv.height, f.r * devicePixelRatio, 0, 6.29); cx.fill();
+    });
+    cx.globalAlpha = 1;
+  })(0);
+})();
+</script>
+</body>
+</html>
